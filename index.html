@@ -29,12 +29,6 @@ label{font-size:15px;color:#9db4d6}
 <div id="result"></div>
 </div>
 
-<div class="card">
-<label>手動輸入（每行一個指數，最後一行是收盤價）</label>
-<textarea id="manual" rows="6" placeholder="36817&#10;36786&#10;36866.52"></textarea>
-<button onclick="manualCalc()">手動算</button>
-</div>
-
 <div class="card note">自動版限制：Yahoo 1 分鐘 K 每分鐘一點，官方用證交所約 5 秒一點，所以自動算的是接近官方的估算值，正式數字以期交所公告為準。今日實測：程式算 36830，官方 36834，差 4 點。</div>
 
 <script>
@@ -97,13 +91,6 @@ async function autoCalc(){
   }catch(e){
     st.textContent = "自動抓失敗："+e.message+"，請用下面手動輸入。";
   }
-}
-function manualCalc(){
-  const vals = document.getElementById('manual').value.split(/\s+/).map(Number).filter(v=>!isNaN(v));
-  if(!vals.length){ alert("請先輸入指數"); return; }
-  const {avg, price} = settlement(vals);
-  document.getElementById('result').innerHTML =
-    `<div style="margin-top:12px">筆數：${vals.length}<br>平均值：${avg.toFixed(2)}</div><div class="big">${price}</div><div>最後結算價</div>`;
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
