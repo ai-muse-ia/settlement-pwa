@@ -11,87 +11,30 @@
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:#0b1e3a;color:#fff;margin:0;padding:20px;font-size:18px;line-height:1.6}
 h1{font-size:26px;margin:0 0 4px}.sub{color:#9db4d6;font-size:15px;margin-bottom:16px}
 .card{background:#13294d;border-radius:14px;padding:16px;margin-bottom:14px}
-.big{font-size:44px;font-weight:800;color:#ffd54a}
-button{background:#ffd54a;color:#0b1e3a;border:0;border-radius:10px;padding:14px 18px;font-size:18px;font-weight:700;width:100%;margin-top:8px}
-input,textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #33507e;background:#0b1e3a;color:#fff;padding:12px;font-size:17px}
-label{font-size:15px;color:#9db4d6}
+.big{font-size:56px;font-weight:800;color:#ffd54a;line-height:1.1}
 .note{font-size:14px;color:#9db4d6}
 </style>
 </head>
 <body>
 <h1>台指期結算價</h1>
-<div class="sub">最後結算價 = 結算日 13:01–13:25 加權指數 + 收盤指數的算術平均，四捨五入取整數</div>
-
+<div class="sub">GitHub 每個結算日自動算好，打開就看得到，不用按任何按鈕</div>
 <div class="card">
-<div>結算日 <input type="date" id="date" value="2026-12-16"></div>
-<button onclick="autoCalc()">自動抓行情算結算價</button>
-<div id="status" class="note" style="margin-top:10px">按上面按鈕自動抓 Yahoo 1 分鐘 K 來算。瀏覽器直接抓 Yahoo 會被擋，會自動改走代理抓。</div>
-<div id="result"></div>
+<div id="result">載入中…</div>
 </div>
-
-<div class="card note">自動版限制：Yahoo 1 分鐘 K 每分鐘一點，官方用證交所約 5 秒一點，所以自動算的是接近官方的估算值，正式數字以期交所公告為準。今日實測：程式算 36830，官方 36834，差 4 點。</div>
-
+<div class="card note">最後結算價 = 結算日 13:01–13:25 加權指數 + 收盤指數的算術平均，四捨五入取整數。GitHub 用 Yahoo 1 分鐘 K 算，是接近官方的估算值，正式數字以期交所公告為準。</div>
 <script>
-function settlement(vals){
-  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
-  return {avg, price: Math.floor(avg+0.5)};
-}
-async function fetchYahoo(){
-  // 先試同站的 data.json（GitHub Actions 每週三 13:50 台北時間自動算好放上來，不用跨域）
+async function load(){
   try{
     const r = await fetch('data.json?ts='+Date.now());
-    if(r.ok){
-      const j = await r.json();
-      if(j.date === document.getElementById('date').value && j.settlement_estimate){
-        return {fromDataJson: j};
-      }
-    }
-  }catch(e){}
-  const url = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETWII?range=5d&interval=1m&includePrePost=false";
-  const proxies = ["", "https://api.allorigins.win/raw?url="];
-  let lastErr;
-  for (const p of proxies){
-    try{
-      const r = await fetch(p + encodeURIComponent(url));
-      if(!r.ok) throw new Error("HTTP "+r.status);
-      return await r.json();
-    }catch(e){ lastErr=e; }
-  }
-  throw lastErr;
-}
-async function autoCalc(){
-  const date = document.getElementById('date').value;
-  const st = document.getElementById('status');
-  st.textContent = "抓取行情中…";
-  try{
-    const d = await fetchYahoo();
-    if(d.fromDataJson){
-      const j = d.fromDataJson;
-      document.getElementById('result').innerHTML =
-        `<div style="margin-top:12px">結算日：${j.date}<br>13:01–13:25 筆數：${j.window_count}，收盤：${Number(j.close).toFixed(2)}<br>平均值：${Number(j.avg).toFixed(2)}<br><small>更新時間：${j.updated_at}</small></div><div class="big">${j.settlement_estimate}</div><div>最後結算價（估算，GitHub 自動算好）</div>`;
-      st.textContent = "已自動算出，正式數字以期交所公告為準。";
-      return;
-    }
-    const res = d.chart.result[0];
-    const q = res.indicators.quote[0];
-    const rows = [];
-    res.timestamp.forEach((t,i)=>{
-      if(q.close[i]==null) return;
-      const dt = new Date((t+8*3600)*1000);
-      if(dt.toISOString().slice(0,10)===date) rows.push([dt,q.close[i]]);
-    });
-    if(!rows.length) throw new Error(date+" 沒有行情，可能是休市");
-    const win = rows.filter(([dt])=>{const m=dt.getUTCHours()*60+dt.getUTCMinutes(); return m>780 && m<=805;}).map(([,c])=>c);
-    const close = rows[rows.length-1][1];
-    const vals = [...win, close];
-    const {avg, price} = settlement(vals);
+    if(!r.ok) throw new Error('還沒算好');
+    const j = await r.json();
     document.getElementById('result').innerHTML =
-      `<div style="margin-top:12px">結算日：${date}<br>13:01–13:25 筆數：${win.length}，收盤：${close.toFixed(2)}<br>平均值：${avg.toFixed(2)}</div><div class="big">${price}</div><div>最後結算價（估算）</div>`;
-    st.textContent = "已自動算出，正式數字以期交所公告為準。";
+      `結算日：${j.date}<br>13:01–13:25 共 ${j.window_count} 筆，收盤 ${Number(j.close).toFixed(2)}<br>平均值 ${Number(j.avg).toFixed(2)}<br><small class="note">更新時間：${j.updated_at}</small><div class="big">${j.settlement_estimate}</div>最後結算價（估算）`;
   }catch(e){
-    st.textContent = "自動抓失敗："+e.message+"，請稍後再試。";
+    document.getElementById('result').textContent = '還沒算好，結算日 13:50 後再打開看。';
   }
 }
+load();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
 </body>
