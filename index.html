@@ -28,8 +28,9 @@ async function load(){
     const r = await fetch('data.json?ts='+Date.now());
     if(!r.ok) throw new Error('還沒算好');
     const j = await r.json();
+    const off = j.official_settlement_price ? `<div style="margin-top:14px"><div class="big" style="color:#7dd3a8">${j.official_settlement_price}</div>正式結算價（期交所公告）</div><div class="note">估算差 ${j.diff > 0 ? '+' : ''}${j.diff} 點</div>` : `<div class="note" style="margin-top:14px">正式結算價：期交所還沒公告，公告後自動補上</div>`;
     document.getElementById('result').innerHTML =
-      `結算日：${j.date}<br>13:01–13:25 共 ${j.window_count} 筆，收盤 ${Number(j.close).toFixed(2)}<br>平均值 ${Number(j.avg).toFixed(2)}<br><small class="note">更新時間：${j.updated_at}</small><div class="big">${j.settlement_estimate}</div>最後結算價（估算）`;
+      `結算日：${j.date}<br>13:01–13:25 共 ${j.window_count} 筆，收盤 ${Number(j.close).toFixed(2)}<br>平均值 ${Number(j.avg).toFixed(2)}<br><small class="note">更新時間：${j.updated_at}</small><div class="big">${j.settlement_estimate}</div>最後結算價（估算）${off}`;
   }catch(e){
     document.getElementById('result').textContent = '還沒算好，結算日 13:50 後再打開看。';
   }
