@@ -89,7 +89,7 @@ async function autoCalc(){
       `<div style="margin-top:12px">結算日：${date}<br>13:01–13:25 筆數：${win.length}，收盤：${close.toFixed(2)}<br>平均值：${avg.toFixed(2)}</div><div class="big">${price}</div><div>最後結算價（估算）</div>`;
     st.textContent = "已自動算出，正式數字以期交所公告為準。";
   }catch(e){
-    st.textContent = "自動抓失敗："+e.message+"，請用下面手動輸入。";
+    st.textContent = "自動抓失敗："+e.message+"，請稍後再試。";
   }
 }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
