@@ -2,6 +2,7 @@ name: Fetch settlement estimate
 on:
   schedule:
     - cron: '50 5 * * 3'
+    - cron: '0 8 * * 3'
   workflow_dispatch:
 permissions:
   contents: write
