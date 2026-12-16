@@ -43,8 +43,18 @@ function settlement(vals){
   return {avg, price: Math.floor(avg+0.5)};
 }
 async function fetchYahoo(){
+  // 先試同站的 data.json（GitHub Actions 每週三 13:50 台北時間自動算好放上來，不用跨域）
+  try{
+    const r = await fetch('data.json?ts='+Date.now());
+    if(r.ok){
+      const j = await r.json();
+      if(j.date === document.getElementById('date').value && j.settlement_estimate){
+        return {fromDataJson: j};
+      }
+    }
+  }catch(e){}
   const url = "https://query1.finance.yahoo.com/v8/finance/chart/%5ETWII?range=5d&interval=1m&includePrePost=false";
-  const proxies = ["", "https://corsproxy.io/?url=", "https://api.allorigins.win/raw?url="];
+  const proxies = ["", "https://api.allorigins.win/raw?url="];
   let lastErr;
   for (const p of proxies){
     try{
@@ -61,6 +71,13 @@ async function autoCalc(){
   st.textContent = "抓取行情中…";
   try{
     const d = await fetchYahoo();
+    if(d.fromDataJson){
+      const j = d.fromDataJson;
+      document.getElementById('result').innerHTML =
+        `<div style="margin-top:12px">結算日：${j.date}<br>13:01–13:25 筆數：${j.window_count}，收盤：${Number(j.close).toFixed(2)}<br>平均值：${Number(j.avg).toFixed(2)}<br><small>更新時間：${j.updated_at}</small></div><div class="big">${j.settlement_estimate}</div><div>最後結算價（估算，GitHub 自動算好）</div>`;
+      st.textContent = "已自動算出，正式數字以期交所公告為準。";
+      return;
+    }
     const res = d.chart.result[0];
     const q = res.indicators.quote[0];
     const rows = [];
