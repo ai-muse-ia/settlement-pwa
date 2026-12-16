@@ -1,0 +1,22 @@
+name: Fetch settlement estimate
+on:
+  schedule:
+    - cron: '50 5 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 fetch.py
+      - run: |
+          git config user.name "ai-muse-ia"
+          git config user.email "ai-muse-ia@muse.ai"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Update settlement estimate"
+          git push
