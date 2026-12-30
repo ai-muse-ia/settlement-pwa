@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-30",
   "window_count": 25,
-  "close": 37271.12890625,
-  "avg": 37322.16586538462,
-  "settlement_estimate": 37322,
-  "official_settlement_price": 37336.0,
-  "diff": -14.0,
-  "updated_at": "2026-12-23T16:42:01.370003+08:00",
+  "close": 39075.91015625,
+  "avg": 39012.903996394234,
+  "settlement_estimate": 39013,
+  "official_settlement_price": 38997.0,
+  "diff": 16.0,
+  "updated_at": "2026-12-30T14:36:47.620510+08:00",
   "note": "Estimate from Yahoo 1-min K; official TAIFEX final settlement price is authoritative"
 }
