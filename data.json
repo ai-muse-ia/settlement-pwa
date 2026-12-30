@@ -6,6 +6,6 @@
   "settlement_estimate": 39013,
   "official_settlement_price": 38997.0,
   "diff": 16.0,
-  "updated_at": "2026-12-30T14:36:47.620510+08:00",
+  "updated_at": "2026-12-30T16:42:09.023496+08:00",
   "note": "Estimate from Yahoo 1-min K; official TAIFEX final settlement price is authoritative"
 }
